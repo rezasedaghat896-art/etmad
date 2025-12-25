@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جست‌وجوی گنج درونی</title>
+    <style>
+        body {
+            font-family: 'Vazir', Arial, sans-serif;
+            background: linear-gradient(to bottom, #a1c4fd, #c2e9fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .game-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #ff6f61;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 1.2em;
+            color: #333;
+            margin: 20px 0;
+        }
+        .options button {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .options button:hover {
+            background: #ff6f61;
+            transform: scale(1.1);
+        }
+        #result {
+            font-size: 1.5em;
+            color: #2f855a;
+            margin-top: 20px;
+            display: none;
+        }
+        #start-button {
+            background: #ff6f61;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        #start-button:hover {
+            transform: scale(1.1);
+        }
+        .hidden {
+            display: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .game-container {
+            animation: fadeIn 1s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>جست‌وجوی گنج درونی</h1>
+        <button id="start-button">شروع ماجرا!</button>
+        <div id="game-content" class="hidden">
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "اگر بخواهی به یک دوست کمک کنی، چه کار می‌کنی؟",
+                options: ["با او صحبت می‌کنم", "برای او چیزی می‌سازم", "او را می‌خندانم"],
+                correct: 0,
+                treasure: "مهربانی",
+                message: "تو یک دوست مهربان هستی که همیشه به دیگران کمک می‌کنی!"
+            },
+            {
+                question: "وقتی چیزی سخت است، چه کار می‌کنی؟",
+                options: ["ادامه می‌دهم", "از یکی کمک می‌خواهم", "استراحت می‌کنم"],
+                correct: 0,
+                treasure: "استقامت",
+                message: "تو خیلی قوی هستی و هیچ وقت تسلیم نمی‌شی!"
+            },
+            {
+                question: "برای حل یک معما چه کار می‌کنی؟",
+                options: ["فکر می‌کنم", "سریع حدس می‌زنم", "از یکی می‌پرسم"],
+                correct: 0,
+                treasure: "هوش",
+                message: "تو خیلی باهوش هستی و معماها رو حل می‌کنی!"
+            },
+            {
+                question: "چه چیزی تو رو خوشحال می‌کنه؟",
+                options: ["ساختن چیزی جدید", "بازی با دوستان", "خواندن کتاب"],
+                correct: 0,
+                treasure: "خلاقیت",
+                message: "تو خیلی خلاق هستی و ایده‌های فوق‌العاده داری!"
+            },
+            {
+                question: "اگر اشتباه کنی، چه کار می‌کنی؟",
+                options: ["دوباره امتحان می‌کنم", "ناراحت می‌شم", "می‌خندم"],
+                correct: 0,
+                treasure: "شجاعت",
+                message: "تو شجاع هستی و از اشتباهاتت درس می‌گیری!"
+            },
+            {
+                question: "دوست داری با دیگران چه کار کنی؟",
+                options: ["بازی تیمی", "تنهایی بازی کنم", "حرف بزنم"],
+                correct: 0,
+                treasure: "همکاری",
+                message: "تو عالی با دیگران کار می‌کنی و تیمی فوق‌العاده هستی!"
+            },
+            {
+                question: "وقتی چیزی گم می‌کنی، چه کار می‌کنی؟",
+                options: ["با دقت می‌گردم", "از یکی می‌پرسم", "منتظر می‌مونم"],
+                correct: 0,
+                treasure: "تمرکز",
+                message: "تو خیلی متمرکزی و هیچ چیزی از چشمت دور نمی‌مونه!"
+            },
+            {
+                question: "اگر بخواهی راستش رو بگی، چه کار می‌کنی؟",
+                options: ["حقیقت رو می‌گم", "ساکت می‌مونم", "موضوع رو عوض می‌کنم"],
+                correct: 0,
+                treasure: "صداقت",
+                message: "تو همیشه راست می‌گی و این فوق‌العاده‌ست!"
+            },
+            {
+                question: "وقتی همه چیز سخت می‌شه، چه فکری می‌کنی؟",
+                options: ["همه چیز درست می‌شه", "چرا اینجوری شد؟", "باید کمک بخوام"],
+                correct: 0,
+                treasure: "خوش‌بینی",
+                message: "تو همیشه مثبت فکر می‌کنی و این عالیه!"
+            },
+            {
+                question: "برای آرام شدن چه کار می‌کنی؟",
+                options: ["نفس عمیق می‌کشم", "با یکی حرف می‌زنم", "یه چیزی می‌خورم"],
+                correct: 0,
+                treasure: "صبر",
+                message: "تو خیلی صبور هستی و آرامشت به همه انرژی می‌ده!"
+            }
+        ];
+
+        let currentQuestion = 0;
+
+        const startButton = document.getElementById('start-button');
+        const gameContent = document.getElementById('game-content');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const resultElement = document.getElementById('result');
+
+        startButton.addEventListener('click', () => {
+            startButton.classList.add('hidden');
+            gameContent.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        function loadQuestion() {
+            if (currentQuestion < questions.length) {
+                const q = questions[currentQuestion];
+                questionElement.textContent = q.question;
+                optionsElement.innerHTML = '';
+                resultElement.style.display = 'none';
+                q.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.addEventListener('click', () => checkAnswer(index));
+                    optionsElement.appendChild(button);
+                });
+            } else {
+                questionElement.textContent = 'تبریک! همه گنج‌ها رو پیدا کردی!';
+                optionsElement.innerHTML = '';
+                resultElement.textContent = 'تو یک قهرمان واقعی هستی!';
+                resultElement.style.display = 'block';
+            }
+        }
+
+        function checkAnswer(index) {
+            const q = questions[currentQuestion];
+            if (index === q.correct) {
+                resultElement.textContent = `آفرین! تو گنج "${q.treasure}" رو پیدا کردی! ${q.message}`;
+                resultElement.style.display = 'block';
+                currentQuestion++;
+                setTimeout(loadQuestion, 2000);
+            } else {
+                resultElement.textContent = 'دوباره امتحان کن!';
+                resultElement.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
